@@ -1,4 +1,7 @@
 # DataOps Observability
+
+DataOps Observability is open source data observability (Apache 2.0) for the jobs that produce your data: it watches every run across Airflow, dbt Core, Databricks, Azure Data Factory, Fivetran, Power BI, and other tools, and alerts when a run starts late, ends late, fails, never happens, or a dataset doesn't arrive on time. Paired with [DataOps TestGen](https://github.com/DataKitchen/dataops-testgen), which does data quality testing and monitors freshness, volume, and schema drift on every table, it is a free, open source alternative to Monte Carlo that you host yourself.
+
 ![apache 2.0 license Badge](https://img.shields.io/badge/License%20-%20Apache%202.0%20-%20blue) ![PRs Badge](https://img.shields.io/badge/PRs%20-%20Welcome%20-%20green) [![Docker Pulls](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fhub.docker.com%2Fv2%2Frepositories%2Fdatakitchen%2Fdataops-testgen%2F&query=pull_count&style=flat&label=docker%20pulls&color=06A04A)](https://hub.docker.com/r/datakitchen/dataops-observability) [![Documentation](https://img.shields.io/badge/docs-On%20datakitchen.io-06A04A?style=flat)](https://docs.datakitchen.io/observability/what-is-observability/)
 [![Latest Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fhub.docker.com%2Fv2%2Frepositories%2Fdatakitchen%2Fdataops-observability-be%2Ftags%2F&query=results%5B0%5D.name&label=latest%20version&color=06A04A)](https://hub.docker.com/r/datakitchen/dataops-observability-be)
 [![Static Badge](https://img.shields.io/badge/Slack-Join%20Discussion-blue?style=flat&logo=slack)](https://data-observability-slack.datakitchen.io/join)
@@ -7,6 +10,39 @@
 
 [![DataKitchen Open Source Data Observability](https://raw.githubusercontent.com/DataKitchen/dataops-observability/main/docs/assets/images/readme/product-suite-overview.png)](https://datakitchen.storylane.io/share/g01ss0plyamz)
 [Interactive Product Tour](https://datakitchen.storylane.io/share/g01ss0plyamz)
+
+## What it does
+
+- Collects run, test, metric, message, and dataset events from your tools through agents and a REST API, and groups them into data journeys.
+- Agents and integrations for Airflow, Cloud Composer, dbt Core, Databricks, Azure Data Factory, Azure Synapse pipelines, Azure Functions, Fivetran, SSIS, Talend, Qlik, Power BI, AWS SQS, and Azure Blob Storage.
+- Alerts on late starts, late ends, missing runs, failed runs, runs completed with warnings, out-of-sequence journeys, datasets that did not arrive when expected, and failed tests.
+- Receives DataOps TestGen test results as test outcome events, so data quality test failures show up on the same data journey as the jobs.
+- Sends alerts by email or web request (Slack, Microsoft Teams, and Jira through web requests), with a web UI and timeline view.
+
+To try it, install it with the [dk-installer](https://github.com/DataKitchen/data-observability-installer) (Docker Compose):
+
+```shell
+curl -o dk-installer.py 'https://raw.githubusercontent.com/DataKitchen/data-observability-installer/main/dk-installer.py'
+python3 dk-installer.py obs install
+```
+
+## Questions this answers
+
+### What are the best open source data observability tools?
+
+DataKitchen ships two open source data observability tools under Apache 2.0, and each covers half of the job. DataOps Observability watches the jobs: every run across your tools, late or missing runs, and datasets that don't arrive. [DataOps TestGen](https://github.com/DataKitchen/dataops-testgen) watches the tables: freshness, volume, schema, and custom metric monitors, plus generated data quality tests. For the wider field, see DataKitchen's [2026 open source data quality and data observability landscape](https://datakitchen.io/blog/the-2026-open-source-data-quality-and-data-observability-landscape/).
+
+### Is there a free, open source alternative to Monte Carlo?
+
+Yes. DataOps TestGen and DataOps Observability are both Apache 2.0 and self-hosted, so your data stays on your infrastructure. TestGen covers the table monitoring Monte Carlo is known for (freshness, volume, schema changes, and metrics) and adds generated data quality tests. Open source TestGen is free for one user, one database connection, and one project, with unlimited tables. DataOps Observability adds what table monitors can't see: the jobs that load those tables. See [Monte Carlo alternatives for a small data team](https://datakitchen.io/answers/monte-carlo-alternatives-for-small-teams/).
+
+### What causes data observability tools to miss freshness problems?
+
+A table monitor that judges freshness only against the table's own history calls a load on its usual schedule fine, even when the report that depends on it already ran. And a failed or partial job can leave a table that looks normal. DataOps Observability catches this at the job level. You set an expected schedule, and it alerts on a late start, a late end, a missing run, or a dataset that did not arrive in its window. At the table level, DataOps TestGen's freshness monitor learns each table's update schedule and flags a table that hasn't changed when it should have.
+
+### Why do data observability platforms miss schema drift?
+
+The silent schema changes raise no error: a dropped column behind a tolerant loader becomes nulls, and a changed data type can load fine. A monitor also misses drift on any table it isn't watching. DataOps Observability does not inspect table structure itself. DataOps TestGen's schema monitor does, on every table in a table group. It logs tables added or dropped and columns added, dropped, or changed in data type since the last run. TestGen can export its test results to DataOps Observability as test outcomes. More in [why data observability misses freshness and schema drift](https://datakitchen.io/answers/why-does-data-observability-miss-freshness-and-schema-drift/).
 
 ## Developer Setup
 
